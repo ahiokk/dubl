@@ -1,479 +1,234 @@
-# Дубль
+# Dubl
 
-Живая расшифровка созвонов и тренажёр собеседований.
+[Read in Russian](README_RU.md)
 
-**[Скачать Дубль](https://github.com/ahiokk/dubl/releases/latest/download/Dubl.zip)** (Windows 10 и 11, архив ZIP).
-Как поставить, написано [ниже](#установка), первый мок-собес [за пять минут](#первый-мок-собес-за-пять-минут).
+Dubl transcribes calls as you speak and helps you rehearse job interviews on Windows. The desktop app, sample questions and speech feedback are in Russian. The control names below are English translations.
 
-Программа слушает микрофон и звук из наушников, показывает разговор текстом
-по ходу дела и сразу дописывает его в markdown-файл. Путь к файлу можно отдать
-ИИ-агенту посреди созвона, и он прочитает то, что сказали пару секунд назад.
+[Download Dubl for Windows](https://github.com/ahiokk/dubl/releases/latest/download/Dubl.zip) | [Install](#installation) | [Try a five-minute interview](#your-first-practice-interview) | [Record a call](#record-a-call)
 
-Вторая половина программы это тренажёр собеседований. Ты отвечаешь вслух на вопросы
-из банка. Программа засекает время, считает слова-паразиты и проверяет, прозвучали
-ли главные мысли. Если что-то упустил, она переспросит, как живой интервьюер.
-В комплекте восемь готовых банков, так что первый мок-собес можно пройти сразу
-после установки, без чата с нейросетью и без ключей.
+During a call, Dubl listens to your microphone and the audio playing through your headphones. It appends each turn to a Markdown file. You can give a local assistant the path while the meeting is still in progress.
 
-Речь распознаёт Whisper прямо на компьютере, видеокарта не обязательна. Можно
-распознавать и через интернет-сервис по ключу.
+For practice, pick one of eight question sets and answer out loud. Dubl times the answer, counts filler words and looks for key points. If you miss a point, it can ask a follow-up question. You can run the entire session locally with Whisper on a CPU, without an API key.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/record-dark.png">
-  <img src="docs/record-light.png" alt="Окно во время записи: две дорожки громкости и стенограмма разговора">
-</picture>
+[Recording window, light theme](docs/record-light.png) | [Dark theme](docs/record-dark.png) | [Practice review](docs/trainer-review.png)
 
-## Что нужно
+## Requirements
 
-- Windows 10 или 11, 64-разрядная.
-- Около 1 ГБ на диске, а с ускорением на видеокарте NVIDIA до 4 ГБ. Интернет
-  нужен на время установки, VPN не нужен.
-- Для тренажёра хватит микрофона.
-- Для записи созвона нужны наушники. Программа отличает тебя от собеседника по
-  источнику звука: всё с микрофона это «Я», всё из наушников это «Собеседник».
-  Из колонок микрофон поймает собеседника, и реплики перепутаются.
-- Видеокарта NVIDIA желательна, но не обязательна. Без неё живая запись идёт на
-  модели `small`, она путает термины. Можно распознавать и через интернет по ключу
-  сервиса, подробности в разделе [«Где распознавать речь»](#где-распознавать-речь).
+- 64-bit Windows 10 or 11, internet access for setup and about 1 GB of storage for a basic installation. Allow around 4 GB with NVIDIA acceleration.
+- A microphone for interviews. For calls, use headphones so that the microphone picks up only your voice.
+- [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) for the interface and the [Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). Some Windows installations already include them.
+- An optional NVIDIA GPU. On a CPU, Dubl defaults to the smaller model, which sometimes misses technical terms. You can also use a [speech recognition service](#remote-recognition).
 
-Python заранее ставить не нужно. Окну нужен [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/):
-в Windows 11 он уже есть, на Windows 10 его может не быть. Ещё нужен
-[Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe).
-Его часто ставят вместе с другими программами, но на чистой системе его нет.
+The installer sets up its own copy of Python.
 
-## Установка
+## Installation
 
-1. Скачай [Dubl.zip](https://github.com/ahiokk/dubl/releases/latest/download/Dubl.zip).
-   Перед распаковкой открой у архива «Свойства» и поставь галочку «Разблокировать»,
-   тогда Windows не будет пугать синим окном.
-2. Распакуй архив целиком («Извлечь всё») в постоянное место, например в `C:\Dubl`.
-   Потом папку не переноси: ярлык и библиотеки помнят полный путь. В OneDrive
-   её тоже не клади: записи созвонов уйдут в облако, а гигабайт библиотек и модели
-   замедлит синхронизацию.
-3. Запусти **`Установка.bat`** в папке программы. Если синее окно всё же
-   появилось, нажми «Подробнее», потом «Выполнить в любом случае». В консоли
-   пройдут шаги с [1/4] по [4/4]. Когда появится «Готово», нажми любую клавишу.
-4. Запускай ярлыком **«Дубль»**, который появится на рабочем столе.
+1. Download [Dubl.zip](https://github.com/ahiokk/dubl/releases/latest/download/Dubl.zip) and extract the entire archive to a permanent folder such as `C:\Dubl`. Moving the folder later can break the shortcut and environment. A cloud-synced folder can also upload your transcripts and model files.
+2. Run the [installation batch file](%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0.bat) in the extracted folder. The console shows four stages. Press a key when setup finishes.
+3. Launch Dubl from the new desktop shortcut.
 
-Установщик скачивает [uv](https://docs.astral.sh/uv/) нужной версии с GitHub,
-сверяет контрольную сумму с той, что записана в самом `Установка.bat`, и кладёт
-uv в папку `.uv` внутри программы. Через него ставится Python 3.12 в папку
-`.python` и библиотеки, около 250 МБ, в папку `.venv`. Системный Python и PATH
-не трогаются. Потом установщик сразу качает модель распознавания `small`, чтобы
-первый запуск не ждал загрузки. Если интернет пропал, ничего страшного: модель
-скачается при первом запуске.
+The installer downloads a pinned release of [uv](https://docs.astral.sh/uv/), checks its checksum and places it in `.uv`. It installs Python 3.12 in `.python` and about 250 MB of packages in `.venv`. Your system Python and `PATH` stay unchanged. It also tries to fetch the `small` model. If the connection drops, the app retries on first launch.
 
-Библиотеки для видеокарты, около 2 ГБ, установщик не ставит. Если у тебя NVIDIA,
-программа сама предложит кнопку «Ускорить на видеокарте».
+The optional NVIDIA libraries add about 2 GB. Install them later from the recording screen or settings.
 
-Через git тоже можно:
+### Install from source
 
 ```bash
 git clone https://github.com/ahiokk/dubl
 ```
 
-Дальше тот же `Установка.bat`. Если uv у тебя уже стоит, можно и руками:
+Change into the `dubl` folder and run the same installer. If you already have uv, you can set up the environment yourself.
 
-```bash
+```powershell
 uv venv --python 3.12 --managed-python .venv
 uv pip install -r requirements.txt
-uv pip install -r requirements-gpu.txt
 ```
 
-Последняя строка нужна только с видеокартой NVIDIA. Запуск тогда через `Дубль.bat`.
+For NVIDIA acceleration, also run `uv pip install -r requirements-gpu.txt`. Start the interface with the [launcher batch file](%D0%94%D1%83%D0%B1%D0%BB%D1%8C.bat).
 
-## Первый мок-собес за пять минут
+## Your first practice interview
 
-1. При первом запуске окно спросит, с чего начать. Нажми «Потренировать
-   собеседование». Пока ты не выбрал, микрофон не включается.
-2. Банк «Пробный собес» на три вопроса и строгость «Рабочий» уже выбраны.
-   В строке «Микрофон» нажми «Проверить», скажи пару слов и нажми «Готово».
-3. Нажми «Начать тренировку».
-4. Нажми красную кнопку «Записать ответ» или пробел, отвечай вслух, потом снова
-   пробел. Свой текст ты не видишь специально, как на настоящем собесе.
-5. В разборе видно время, слова-паразиты и прозвучавшие мысли. Если главное
-   не прозвучало, программа задаст уточняющий вопрос. Дальше «Ещё дубль» (клавиша R)
-   или «Следующий вопрос». После третьего вопроса откроется итог.
+1. On the [welcome screen](docs/welcome.png), choose interview practice. The microphone stays off until you choose a mode.
+2. Start with the three-question trial and the standard difficulty. Select the microphone test, say a few words and finish the check.
+3. Start the session. If the model is still downloading, watch the progress indicator. The record button becomes available when the model is ready.
+4. Press Space or the red record button. Answer aloud and press Space again. Dubl hides the transcript while you speak.
+5. Review your time, filler words and key points. Answer any follow-up, press `R` for another take or go to the next question. After the third question, review the whole session.
 
-![Первый экран: выбрать тренажёр или запись созвона](docs/welcome.png)
+## Record a call
 
-Если модель ещё качается, в строке «Готовлю распознавание» виден ход. Начинать
-можно сразу: кнопка ответа подождёт, пока модель докачается.
+The green track represents your microphone. The blue one represents the audio sent to your headphones. Dubl groups everyone on the remote side together. Any music or video playing in the background can appear in the transcript as a remote speaker.
 
-## Запись встречи
+1. Check both device names and level meters. Dubl remembers your device choices. Before recording, it uses the inputs only to show their levels.
+2. Let participants know you intend to record and get their agreement. Press Space or choose Start recording.
+3. Watch the transcript appear below the tracks with timestamps and speaker labels. Copy the file path if you want to open it in another tool. The red timer brings you back to the recording screen from the archive or settings.
 
-Окно устроено как маленькая студия: две дорожки, сверху зелёная «Я», снизу
-синяя «Собеседник». Пока запись не началась, по ним видно, слышит ли программа
-вас обоих: микрофон и наушники слушаются только для индикатора, звук нигде не
-сохраняется и никуда не уходит. Во время записи столбики показывают, кто говорит.
+With `large-v3` on an RTX 5060 Ti, I measured about **1.5 seconds** between the end of an utterance and its appearance in the file.
 
-1. Проверь устройства в шапках дорожек: у «Я» твой микрофон, у «Собеседника»
-   то, в чём ты его слышишь. Обычно программа угадывает сама и запоминает выбор.
-2. Нажми «Начать запись» или пробел.
-3. Под дорожками пойдёт стенограмма: время, кто говорит, текст. Кнопка
-   «Путь к файлу» кладёт путь в буфер, чтобы отдать его агенту.
+If recognition fails, a gray entry marks the missing turn and the file records the reason. Dubl warns you when an audio device disconnects. Closing the window during a recording flushes the remaining turns before exit. At the end, Dubl adds a summary of your pace, filler words and hedging expressions, using only the microphone track.
 
-Пока идёт запись, можно уйти в архив или настройки. В верхней полосе будет
-гореть красный огонёк с таймером, по нему возвращаешься обратно.
+## Speech recognition
 
-Реплика попадает в файл примерно через полторы секунды после того, как фраза
-закончилась. Это замер на RTX 5060 Ti с моделью `large-v3`.
+Open Settings with the sliders icon or Ctrl + comma. Choose Speech recognition.
 
-Программа пишет всё, что звучит в наушниках. Ролик или музыка с голосом на фоне
-попадут в расшифровку как реплики собеседника, поэтому перед записью закрой
-лишние вкладки со звуком.
+### Local models
 
-Если реплика не распозналась (например, пропал интернет), она не теряется молча.
-В ленте останется серая строка «не распознано», а в файле будет видна причина.
-Если посреди записи выдернуть наушники, окно скажет, что источник отвалился.
-Если закрыть окно во время записи, программа допишет последние реплики и закроется
-сама.
+The audio stays on your machine. I measured the following speeds on an RTX 5060 Ti.
 
-В конце записи файл дополняется разделом «Как ты говорил»: темп, слова-паразиты,
-неуверенные слова вроде «наверное» и «если честно». Разбирается только твоя речь.
+| Whisper model | Throughput |
+| --- | ---: |
+| `large-v3` | 10 times real time |
+| `large-v3-turbo` | 38 times real time |
 
-## Где распознавать речь
+I saw similar transcription quality on my samples. On a CPU-only laptop, a five-second utterance took around five seconds with `small` and 13 seconds with `large-v3-turbo`.
 
-Настройки открываются значком с ползунками справа вверху (или Ctrl+запятая),
-нужный раздел называется «Распознавание речи».
+Dubl uses an appropriate model already on disk when possible. A fresh CPU installation downloads `small` (0.5 GB). After installing NVIDIA acceleration, restart the app to download `large-v3-turbo` (1.6 GB). A manual selection in the model field takes precedence, even after you enable acceleration.
 
-**На этом компьютере.** Звук никуда не уходит. Замеры на RTX 5060 Ti:
+[Model download and GPU settings](docs/model.png)
 
-| Модель | Скорость |
-|---|---|
-| `large-v3` | в 10 раз быстрее реального времени |
-| `large-v3-turbo` | в 38 раз быстрее реального времени, почти вчетверо быстрее `large-v3`. Качество на моих тестах не отличалось |
+Models go in `models` under the app directory unless you set `HF_HOME`. If Hugging Face fails to respond within 20 seconds, Dubl tries a [GitHub release mirror](https://github.com/ahiokk/dubl/releases/tag/models-v1) for `small` and `large-v3-turbo`. It checks the download and stores it in `models\mirror`. For `medium` and `large-v3`, the app waits about 90 seconds before offering one of the mirrored alternatives.
 
-На ноутбуке без видеокарты реплика в 5 секунд распознаётся моделью `small`
-примерно за 5 секунд, `large-v3-turbo` за 13. Поэтому без видеокарты программа
-берёт `small`.
+### Remote recognition
 
-**Какая модель качается.** Программа берёт ту, что уже есть на диске и подходит
-к компьютеру. Если такой нет, она качает `small` (0.5 ГБ). `large-v3-turbo`
-(1.6 ГБ) она берёт, когда для видеокарты NVIDIA поставлены библиотеки. Их ставит
-кнопка «Ускорить на видеокарте, около 2 ГБ» на экране записи и в настройках.
-После неё программа попросит перезапуск и докачает `large-v3-turbo`.
+Remote mode sends both audio tracks to the selected service. Providers that support prompts also receive glossary entries, including personal entries. Use local recognition for conversations you need to keep on your machine.
 
-Модель можно выбрать и самому, в настройках в поле «Модель». Выбор остаётся
-и после ускорения: если ты сам поставил `small`, программа её не поменяет.
+| Service | Configuration |
+| --- | --- |
+| Yandex SpeechKit | Supply a service account API key with the `ai.speechkit-stt.user` role. The app skips the glossary for this provider. |
+| Groq | Dubl defaults to `whisper-large-v3-turbo`. You can select `whisper-large-v3`. Check how the provider bills short audio clips because Dubl sends individual turns. |
+| OpenAI | Enter your API key and check that the service is available for your account and location. |
+| Your own server | Use an OpenAI-compatible `/v1/audio/transcriptions` endpoint such as [speaches](https://github.com/speaches-ai/speaches). Include `/v1` in the base URL, for example `http://localhost:8000/v1`, and supply the model name. Dubl warns about plain HTTP for remote hosts. |
 
-![Загрузка модели и предложение ускорить распознавание на видеокарте](docs/model.png)
+The app stores service keys in Windows Credential Manager. Other programs running as the same user may be able to read them. Test connection sends one second of quiet noise to check the configuration.
 
-Модель ложится в папку `models` внутри программы. Если у тебя задана переменная
-`HF_HOME`, программа берёт и кладёт модели туда. У части провайдеров Hugging Face
-отвечает через раз. Если он молчит 20 секунд, программа качает запасную копию
-`small` или `large-v3-turbo` из [релиза на GitHub](https://github.com/ahiokk/dubl/releases/tag/models-v1),
-сверяет её контрольную сумму и кладёт в `models\mirror`. Для `medium` и `large-v3`
-запасной копии нет: если Hugging Face не отвечает, через полторы минуты окно
-покажет ошибку и предложит одну из этих двух.
+## Interview practice
 
-**Через интернет.** Подойдёт любой компьютер, нужен ключ сервиса. На сервер уходит
-звук обеих сторон и подсказка из глоссария, так что разговоры под NDA лучше
-распознавать у себя.
+Choose a question set, subjects and difficulty. Each recorded answer is a *take*. The [question screen](docs/trainer-question.png) shows a timer and a growing waveform. The gray band marks the target length, for example 30 to 60 seconds. Audio beyond that band appears in red. Expand the hint under the question if you need it.
 
-| Сервис | Что важно знать |
-|---|---|
-| Яндекс SpeechKit | Работает из России без VPN. Нужен API-ключ сервисного аккаунта с ролью `ai.speechkit-stt.user`. Глоссарий здесь не действует |
-| Groq | Whisper на их серверах, по умолчанию `whisper-large-v3-turbo`, в поле «Модель» можно поставить `whisper-large-v3`. Из России может понадобиться VPN. Запрос короче 10 секунд оплачивается как 10, а реплики обычно короче, поэтому платишь больше, чем длится разговор |
-| OpenAI | Из России работает только через VPN |
-| Свой сервер | Любой сервер с OpenAI-совместимым `/v1/audio/transcriptions`, например [speaches](https://github.com/speaches-ai/speaches). Адрес пиши вместе с `/v1`, например `http://localhost:8000/v1`, а в поле «Модель» имя модели на этом сервере. Если адрес начинается с `http://` и это не твой компьютер, окно предупредит, что ключ и звук пойдут открытым текстом |
+Dubl transcribes while you speak. On slower hardware you may need to wait for the remaining audio. The [review](docs/trainer-review.png) shows which points it detected. A follow-up can earn credit for a missed point, and the review records that you needed a prompt.
 
-Ключ хранится в диспетчере учётных данных Windows, а не в файле настроек. Так
-он не утечёт через git или переписку, но программы, запущенные под твоим
-пользователем, прочитать его могут. Кнопка «Проверить связь» отправляет секунду
-тихого шума и показывает, пускает ли сервер с этим ключом.
+A take passes when it fits the target time, stays within the filler-word limit and covers every key point. Try repeating a question and checking what changed.
 
-## Тренажёр собеседования
+| Example | First take | Second take |
+| --- | ---: | ---: |
+| Duration | 95 s | 38 s |
+| Filler words | 2 | 0 |
+| Key points | 0 of 4 | 4 of 4 |
 
-Вторая вкладка. Выбираешь банк вопросов, темы и строгость, отвечаешь вслух.
-Каждая попытка называется дублем. Пока отвечаешь, на экране вопрос, таймер и
-твоя дорожка, которая растёт по шкале времени. На шкале серым подсвечено окно
-цели, например от 30 до 60 секунд, всё сказанное после него краснеет. Начать и
-закончить ответ можно и пробелом. Если у вопроса есть подсказка, она свёрнута
-строкой «Подсказка» под вопросом.
+| Mode | Questions | Time window | Filler allowance | Follow-ups | Attempts |
+| --- | --- | --- | --- | --- | ---: |
+| Warm-up | Easy | 1.6 times the target | 2.5 times the limit | No | 3 |
+| Standard | Easy and medium | As configured | As configured | Yes | 3 |
+| Challenge | All levels | 90% of the target | 70% of the limit | Yes | 1 |
 
-![Вопрос в тренажёре: подсказка, таймер и дорожка ответа на шкале с окном цели](docs/trainer-question.png)
+From the [summary](docs/trainer-summary.png), repeat only the questions where your last take fell short. Dubl saves a Markdown review and a JSON file with the measurements. The app checks words and timing. To review the substance of an answer, you can copy a prompt from the summary and share it with a chat service of your choice. Review the content before sending it.
 
-После ответа видно время, слова-паразиты и то, какие тезисы прозвучали. Если
-главное не прозвучало, программа задаст уточняющий вопрос. Если в ответе на него
-прозвучат нужные слова, тезис засчитается, но в разборе останется пометка, что
-тебя пришлось переспросить. Реплики распознаются, пока ты говоришь, поэтому после
-«Закончить ответ» обычно остаётся дорасшифровать только последнюю фразу. Если
-компьютер распознаёт медленнее, чем ты говоришь (большая модель без видеокарты),
-ждать придётся дольше.
+### Included question sets
 
-![Разбор дубля: время, слова-паразиты, тезисы и уточняющий вопрос](docs/trainer-review.png)
+The trial has three questions and the general IT interview has 12, from introductions to salary expectations and questions for the employer. Both focus on behavioral questions.
 
-Дубль считается чистым, если ты уложился в окно времени, слов-паразитов не больше
-нормы и все тезисы прозвучали. Лучше всего тренажёр работает, когда гоняешь один
-вопрос до чистого дубля. На разминке и рабочей строгости на вопрос даётся до трёх
-попыток, на боевой одна. После каждой видно, что изменилось:
+Six technical sets cover Python development, frontend development, QA, data analysis, machine learning and IT project management. Each has 15 questions for junior and mid-level roles. Warm-up draws five, Standard uses 11 and Challenge includes all 15.
 
-```
-время лучше 95 с→38 с, слова-паразиты лучше 2→0, тезисы лучше 0/4→4/4
-```
+### Build a set for a job opening
 
-Строгость бывает трёх видов:
+1. Choose the [custom question set option](docs/trainer-banks.png) and paste the job description.
+2. Copy the generated prompt into a chat service of your choice.
+3. Paste the complete reply back into Dubl, including the code block, and choose Validate and save.
+4. Start practice with the new set. Choose Challenge to include the hardest questions.
 
-| | Вопросы | Окно времени | Слов-паразитов можно | Переспрашивает | Попыток |
-|---|---|---|---|---|---|
-| Разминка | простые | ×1.6, 30-60 с станет 48-96 с | в 2.5 раза больше | нет | до трёх |
-| Рабочий | простые и средние | как в банке | как в банке | да | до трёх |
-| Боевой | все | ×0.9, 30-60 с станет 27-54 с | на 30% меньше | да | одна |
+Dubl fixes minor formatting issues and saves the result as YAML. If a reply ends halfway through a question or contains a question the parser cannot read, the app explains the error and offers a correction prompt.
 
-В конце тренировки видны все вопросы сразу, а кнопка «Прогнать слабые ещё раз»
-запускает только те, где последний дубль вышел нечистым. Разбор ложится в папку
-`мок-собесы` двумя файлами: markdown для чтения и json с цифрами.
+### Write a set by hand
 
-![Итог тренировки по вопросам и повтор слабых ответов](docs/trainer-summary.png)
+Use the Open question folder button in the trainer or the Files section of Settings. Copy the [example question set](%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B/%D0%BF%D1%80%D0%B8%D0%BC%D0%B5%D1%80.yaml) and edit it in place under a new name. Keep the original Russian keys and use the `.yaml` extension. Your new file should appear within a few seconds. Git ignores personal sets.
 
-Программа меряет только то, что можно посчитать. Насколько ответ убедителен по
-смыслу, она не знает. Для этого на последнем экране есть кнопка «Скопировать
-запрос для нейросети»: вставляешь его в любой чат, и нейросеть разбирает ответы
-по существу.
+The example asks how correlation differs from covariance. It includes these fields.
 
-### Готовые банки
+| Field | Example or purpose |
+| --- | --- |
+| ID and category | `corr_cov`, statistics |
+| Difficulty | 1 for easy, 2 for medium, 3 for hard |
+| Time and fillers | 30 to 60 seconds and at most two filler words |
+| Hint | An optional clue below the question |
+| Key point | Covariance depends on the units of measurement |
+| Markers | Words or word stems that suggest the answer covered this point |
+| Follow-up | What determines the magnitude of covariance? |
 
-| Банк | Вопросов |
-|---|---|
-| Пробный собес | 3, для любой роли |
-| Общие вопросы на собеседовании в IT | 12, от «расскажите о себе» до зарплаты и вопросов к компании |
-| Python-разработчик | 15 |
-| Frontend-разработчик | 15 |
-| Тестировщик (QA) | 15 |
-| Аналитик данных | 15 |
-| ML-инженер | 15 |
-| Менеджер проектов в IT | 15 |
+Use short stems to match different endings in Russian. In a multiword marker you can shorten each word. A point without markers gets automatic credit for you to review manually. A technically incorrect definition can pass the word check if it contains all the expected terms. The check is fast, runs on the CPU and gives a repeatable score between attempts.
 
-Ролевые банки рассчитаны на junior и middle, в окне так и подписано. Сколько
-вопросов пойдёт, зависит от строгости: из ролевого банка на рабочей выпадет 11
-из 15, на разминке 5. В ролевых банках только технические темы, в «Общих
-вопросах» и «Пробном собесе» только поведенческие.
+The behavioral filter recognizes the Russian category names for behavior, motivation, personal background and soft skills. Other categories appear in the technical filter.
 
-### Свой банк под вакансию
+## Archive
 
-1. В тренажёре нажми «Сделать свой банк под вакансию».
-2. Вставь текст вакансии и нажми «Скопировать запрос».
-3. Отправь запрос в любой чат с нейросетью, который у тебя открывается.
-4. Её ответ вставь целиком, вместе с блоком кода, в поле «Вставь ответ нейросети»
-   и нажми «Проверить и сохранить».
-5. Банк сразу выбран, нажми «Начать тренировку». На «рабочем» идут простые и
-   средние вопросы, все вопросы только на «боевом».
+The third tab lists transcripts and interview reviews, newest first. Search for a word to find the conversation it occurred in. The summary action looks for phrases indicating agreements, tasks, deadlines, questions and problems. It appends matching passages to the file so you can check them in context.
 
-Мелкие ошибки в ответе программа поправит сама, переведёт его в YAML и положит
-в папку `вопросы`. Если ответ оборвался или хотя бы один вопрос в нём не читается,
-банк не сохранится. Окно покажет, что не так, а кнопка «Скопировать просьбу
-исправить» даст текст, который нужно отправить той же нейросети.
+## Glossary and speech patterns
 
-![Готовые банки и свой банк из ответа нейросети](docs/trainer-banks.png)
+[glossary.txt](glossary.txt) helps the model spell names such as RuBERT. Put company and participant names in `glossary.local.txt` alongside it, one per line. Lines starting with `#` are comments. Restart Dubl after edits. Settings shows a warning if the app cannot read the file.
 
-Банк можно написать и руками. Это файл с расширением `.yaml` (не `.yml`) в папке `вопросы`. Открыть её можно
-кнопкой «Открыть папку с банками» в том же блоке или в настройках, раздел «Файлы».
-Программа следит за папкой: новый файл появится в списке через пару секунд.
-Свои банки в git не попадают. Образец лежит в `вопросы/пример.yaml`:
+The local prompt holds about 220 tokens, typically 40 to 60 terms. Dubl puts personal entries first. The shared list takes about 170 tokens, so adding more than a dozen short names may push terms off the end. Remote prompts have a 400-character limit.
 
-```yaml
-название: Пример банка, как это устроено
+[speech_patterns.yaml](speech_patterns.yaml) defines filler words, hedging phrases and pace thresholds. Add your own entries in `speech_patterns.local.yaml` using the same structure. Dubl merges the lists at startup and warns if the local file is invalid. Git ignores both personal configuration files.
 
-вопросы:
-  - id: corr_cov
-    вопрос: Чем корреляция отличается от ковариации?
-    категория: статистика        # тема для фильтра в окне
-    уровень: 1                   # 1 разминка, 2 рабочий, 3 боевой
-    цель_сек: [30, 60]           # за сколько секунд надо уложиться
-    паразитов_макс: 2            # сколько слов-паразитов можно
-    заметка: Покажется под вопросом строкой «Подсказка»
-    тезисы:
-      - текст: ковариация зависит от единиц измерения
-        слова: [единиц, масштаб, размерност, шкал]
-        добить: От чего зависит величина ковариации?
-```
+## Command line
 
-У тезиса есть слова-маркеры. По ним программа решает, прозвучал тезис или нет.
-Пиши маркеры с обрезанными окончаниями: распознавание отдаёт то «масштаб», то
-«масштабе». В маркере из нескольких слов можно обрезать каждое слово:
-`стандартн отклонен` найдёт и «стандартное отклонение», и «стандартного
-отклонения». Тезис без слов программа не проверяет и всегда ставит ему галочку,
-прозвучал ли он, оценишь сам. Поле `добить`
-это уточняющий вопрос на случай, если тезис пропущен.
-
-Проверка грубая, по вхождению слов. Перевёрнутое определение со всеми нужными
-словами она засчитает, а смысл оценит только нейросеть по запросу с последнего
-экрана. Зато проверка мгновенная, не занимает видеопамять и даёт число, которое
-можно сравнивать между попытками.
-
-Поведенческими считаются темы `поведенческий`, `мотивация`, `о себе` и `софт`,
-остальные идут как технические. На этом построены кнопки «Поведенческие»
-и «Технические».
-
-## Архив
-
-Третья вкладка. Все расшифровки и разборы тренировок, новые сверху. Поиск идёт
-по тексту реплик: ищешь слово и находишь встречу, где оно прозвучало.
-
-Кнопка «Выжимка» раскладывает встречу на договорённости, задачи, сроки, вопросы
-и проблемы. Нейросети там нет, программа ищет маркеры вроде «договорились» или
-«до пятницы» и дописывает найденное в конец файла. Пересказывать смысл она не
-умеет, она только показывает места, куда стоит посмотреть.
-
-## Глоссарий
-
-`glossary.txt` подсказывает модели, как писать термины и имена: «RuBERT», а не
-«Рубэрт». В нём общий список для собеседований в IT.
-
-Название компании и имена собеседников пиши в `glossary.local.txt` рядом, файл
-надо создать самому. По одному термину или имени на строку, строки с `#`
-пропускаются. Сохранять можно Блокнотом в любой кодировке, какую он предлагает.
-В git он не попадает, и `git pull` его не тронет. Если программа не смогла его
-прочитать, причина видна в настройках распознавания. Правки подхватываются после
-перезапуска программы.
-
-Whisper берёт подсказку длиной около 220 токенов, это 40-60 терминов, а лишнее
-отрезает с начала. Поэтому программа ставит личный файл первым и обрезает
-список с конца сама, и имена доходят до модели. Общий список уже занимает
-около 170 токенов. Около десятка коротких имён в запас влезет, дальше каждое
-своё имя вытесняет хвост общего списка. Для сервисов в интернете подсказка
-короче, 400 знаков.
-
-Слова-паразиты, неуверенные слова и ориентиры темпа лежат в
-`speech_patterns.yaml`. Своё пиши в `speech_patterns.local.yaml` в том же
-формате, его тоже надо создать. Списки из него добавляются к общим после
-перезапуска, в git он не попадает. Ошибка в этом файле не роняет программу, она его просто пропустит
-и скажет об этом.
-
-## Консольная версия
-
-Если окно не нужно, в папке программы:
+Run this from the program folder.
 
 ```bat
 .venv\Scripts\python.exe listen.py
 ```
 
-Флаги: `--list-devices` покажет номера устройств, `--only mic` пишет только тебя,
-`--duration 600` остановится сам через десять минут, `--title "Созвон с заказчиком"`
-попадёт в имя файла, `--api` распознаёт через сервис из настроек окна.
+| Option | Effect |
+| --- | --- |
+| `--list-devices` | Show device IDs |
+| `--only mic` | Record just the microphone |
+| `--duration 600` | Stop after ten minutes |
+| `--title "Customer call"` | Include the title in the filename |
+| `--api` | Use the provider configured in the app |
 
-## Приватность
+## Privacy and security
 
-- Пока не нажата запись, звук слушается только для индикаторов и никуда не пишется.
-- При распознавании на своём компьютере звук не уходит никуда. Сеть нужна только
-  для загрузки модели и библиотек.
-- При распознавании через интернет на сервер уходит звук обеих сторон. Все
-  сервисы, кроме Яндекса, получают ещё и подсказку из глоссария вместе с твоим
-  `glossary.local.txt`.
-- Записи и разборы лежат в папках `расшифровки` и `мок-собесы` внутри программы.
-- На диске C от программы остаются ярлык, ключи сервисов в диспетчере учётных
-  данных и временная папка окна, которая удаляется при закрытии.
+- Before recording begins, the level meters use audio without saving it. Local transcription needs the network for downloads and installation, then processes the conversation on your device.
+- Online transcription sends both sides of the conversation to the provider. All listed services except Yandex also receive the prompt built from your glossary.
+- Transcripts and practice reviews stay in their respective folders under the program directory. The desktop shortcut, Credential Manager entries and the temporary window folder can live elsewhere. The app removes the temporary folder on exit.
+- The pywebview interface calls an explicit set of Python functions. It loads local scripts and disables file drops. After startup, the app restricts subprocess launches, with exceptions for GPU setup and restarting itself.
+- The question loader rejects YAML aliases and limits each file to 256 KB.
 
-Предупреди собеседника, что пишешь разговор. В части стран записывать без согласия
-всех сторон нельзя. В России участник разговора может его записать, но
-распространять чужие личные сведения из записи нельзя.
+For private vulnerability reports, see the [security policy](SECURITY.md) and the [Security tab](https://github.com/ahiokk/dubl/security).
 
-## Безопасность
+## Troubleshooting
 
-Окно программы это страница в pywebview, и прав у неё мало. Питон открывает ей
-только нужные функции по точным именам, внешние скрипты страница не грузит,
-а файл в окно не перетаскивается. После открытия окна процесс программы закрывает
-типовые способы запустить другие программы, кроме установки ускорения на
-видеокарте и своего перезапуска. Банки вопросов читаются без YAML-ссылок
-и не больше 256 КБ.
+| Symptom | What to check |
+| --- | --- |
+| Blank window or failure to start | Read the startup error log beside the launcher. Check [WebView2 and the Visual C++ runtime](#requirements). |
+| Setup stops during a download | Run the installer again. Check your connection and proxy settings if it fails again. |
+| Empty transcript | A flat blue track usually means Dubl is listening to the wrong output device. |
+| Quiet microphone | Test it first. Adjust gain on the green track from 1x to 8x. The change applies only inside Dubl. |
+| Missing remote speech | Raise gain on the blue track, up to 12x, until the bars move clearly. Reduce it if they hit the top. You can adjust gain during a call. |
+| Phantom phrases in the transcript | Whisper can invent subtitle credits or closing phrases in background noise. In [asr.py](asr.py), `HALLUCINATION_MARKERS` filters phrases that fill most of a turn. `HALLUCINATION_SIGNATURES` removes recognizable credits even in longer turns. Save edits as UTF-8. |
+| Recovery screen | Let the integrity check finish. Dubl checks critical packages at startup and others in the background. It reinstalls damaged packages from PyPI, sometimes on the next launch. Repair may require a connection. |
 
-Нашёл уязвимость? Сообщи закрыто через вкладку
-[Security](https://github.com/ahiokk/dubl/security) этого репозитория, подробнее
-в [SECURITY.md](SECURITY.md).
+## How it works
 
-## Если что-то не так
+The capture layer uses Silero VAD to find speech even with background audio on the headphone channel. Dubl looks up devices by name because adding a virtual input can change Windows device IDs. One thread initializes PortAudio and opens the devices. Separate reader threads handle the two streams. Starting two PyAudio instances concurrently caused crashes without a traceback in my tests.
 
-**Окно не открылось или открылось пустым.** Смотри `ошибка.log` рядом с программой,
-туда пишется любая ошибка запуска. Частая причина на Windows 10: нет WebView2 или
-Visual C++ Redistributable, ссылки в разделе [«Что нужно»](#что-нужно).
+Dubl timestamps turns with the clock. Counting processed chunks would let pauses push the microphone and headphone tracks out of sync.
 
-**Установка остановилась на скачивании.** Запусти `Установка.bat` ещё раз. Если не
-помогает, проверь интернет или прокси.
+| Files | Role |
+| --- | --- |
+| [Installer](%D0%A3%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0.bat), [launcher](%D0%94%D1%83%D0%B1%D0%BB%D1%8C.bat), [prepare_model.py](prepare_model.py) | Environment setup, model download and desktop shortcut |
+| [requirements.txt](requirements.txt), [requirements-gpu.txt](requirements-gpu.txt) | Pinned dependencies and optional GPU packages |
+| [run.py](run.py), [bootstrap.py](bootstrap.py) | Startup checks, repair, model paths and CUDA libraries |
+| [app.py](app.py), [web](web/) | Window, background threads, transcript writer and web interface |
+| [capture.py](capture.py), [asr.py](asr.py) | WASAPI capture, 16 kHz conversion, segmentation and local or remote transcription |
+| [api_keys.py](api_keys.py) | Windows Credential Manager integration |
+| [interview.py](interview.py), [speech_metrics.py](speech_metrics.py) | Question sets, follow-ups, difficulty, pace and pauses |
+| [archive.py](archive.py), [listen.py](listen.py) | Search, summaries and the command-line interface |
+| [DESIGN.md](DESIGN.md), [check_contrast.py](check_contrast.py) | Interface guidelines and color contrast checks |
 
-**В файле пусто, хотя разговор был.** Посмотри на дорожки во время записи.
-Если синяя стоит ровной линией, выбрано не то устройство вывода.
+## Related work
 
-**Тихий микрофон.** Нажми «×1.0» в шапке зелёной дорожки или открой раздел
-«Громкость» в настройках. Усиление поднимает уровень от ×1 до ×8 внутри программы,
-настройки Windows не меняются. Выше ×8 растёт шум, и распознавание портится
-сильнее, чем помогает громкость. Перед тренировкой нажми «Проверить» в строке
-«Микрофон».
+[Meetily](https://github.com/Zackriya-Solutions/meetily) focuses on meeting notes. [Hearsay](https://github.com/parkscloud/Hearsay) uses microphone and system audio with echo suppression. [WhisperLive](https://github.com/collabora/WhisperLive) provides streaming transcription. Dubl combines a live Markdown transcript with interview practice and follow-up questions.
 
-**Собеседника слышно тихо, его реплики пропадают.** Слишком тихий голос детектор
-речи не признаёт речью, и реплика теряется целиком. Нажми «×1.0» в шапке синей
-дорожки и подними усиление, пока столбики не станут заметными. Звук из компьютера
-чистый, без шума комнаты, поэтому его можно тянуть до ×12. Если столбики упираются
-в потолок дорожки, убавь: перегруз распознаётся хуже тишины. Менять можно прямо во
-время записи.
+## Licenses
 
-**В расшифровке фразы, которых никто не говорил.** «Субтитры сделал…»,
-«Продолжение следует». Whisper выдумывает их на шуме, известные варианты
-отсеиваются в `asr.py`. Если пролезла новая общая фраза, допиши её в
-`HALLUCINATION_MARKERS`: она вырезается, только когда занимает почти всю реплику.
-В `HALLUCINATION_SIGNATURES` идут только подписи с именами вроде «Субтитры
-сделал…», они вырезаются из реплики любой длины. Файл сохраняй в UTF-8.
-
-**Программа пишет «Восстанавливаю приложение».** Подожди, окно закроется само.
-На старте программа сверяет по контрольным суммам ключевые пакеты окна и проверяет,
-что всё загружается, остальные пакеты проверяет в фоне. Побитые она переставляет
-с PyPI, починка найденного в фоне идёт при следующем запуске. Без интернета
-починка откладывается, а если без неё программа не стартует, окно попросит
-подключиться к сети.
-
-## Как устроено
-
-| Файл | Что делает |
-|---|---|
-| `Установка.bat` | uv в `.uv`, Python в `.python`, библиотеки, модель, ярлык на рабочем столе |
-| `Дубль.bat` | запуск окна без ярлыка |
-| `requirements.txt`, `requirements-gpu.txt` | точные версии библиотек, второй файл для видеокарты |
-| `prepare_model.py` | загрузка модели из установщика |
-| `run.py` | запуск: проверка целостности, починка, старт окна |
-| `bootstrap.py` | папка моделей, библиотеки CUDA, проверка и починка пакетов |
-| `app.py` | окно, потоки, запись файла на лету |
-| `capture.py` | захват звука через WASAPI, приведение к 16 кГц, нарезка на реплики |
-| `asr.py` | распознавание: Whisper на своём компьютере или сервер по API, загрузка модели |
-| `api_keys.py` | ключи в диспетчере учётных данных Windows |
-| `interview.py` | тренажёр: банки, проверка тезисов, уровни строгости, банк из ответа нейросети |
-| `speech_metrics.py` | разбор речи: слова-паразиты, темп, паузы |
-| `archive.py` | архив, поиск, выжимка |
-| `listen.py` | консольная версия |
-| `web/` | интерфейс на HTML, CSS и JavaScript в окне pywebview |
-| `DESIGN.md`, `check_contrast.py` | правила оформления окна и проверка контраста цветов |
-
-Несколько решений, которые выглядят странно:
-
-- Реплики режет Silero VAD, а не порог громкости. В наушниках почти всегда есть
-  фон, и порог по энергии в нём тонет.
-- Устройства открываются по имени, а не по номеру. Номера в Windows плавают:
-  Steam поднимает свой виртуальный вход, и весь список сдвигается.
-- PortAudio запускается и открывает устройства только из одного потока, а звук
-  читают уже потоки источников. Два параллельных `PyAudio()` роняют процесс
-  без traceback.
-- Время реплик считается по часам, а не по числу обработанных кусков звука.
-  Иначе дорожки микрофона и наушников разъезжаются на длину пауз.
-
-## Похожие проекты
-
-- [Meetily](https://github.com/Zackriya-Solutions/meetily). Красивый и
-  популярный, но тренажёра там нет, а разделение спикеров уехало в платную версию.
-- [Hearsay](https://github.com/parkscloud/Hearsay). Та же идея с микрофоном и
-  системным звуком, умеет подавлять эхо.
-- [WhisperLive](https://github.com/collabora/WhisperLive). Библиотека для
-  потокового Whisper, окна и тренажёра нет.
-
-Здесь спикеры делятся по источнику звука. В наушниках двое не путаются: микрофон
-всегда «Я», звук из компьютера всегда «Собеседник». Если на созвоне несколько
-человек, все они идут как «Собеседник». Файл пишется на лету и читается агентом
-прямо во время разговора. Тренажёра с уточняющими вопросами в этих проектах нет.
-
-## Лицензия
-
-Код и банки вопросов распространяются под [MIT](LICENSE).
-
-Иконка и рисунки в `web/img` сделаны генератором Qwen-Image-2.1, у него лицензия
-только для некоммерческого использования. MIT на них не распространяется,
-подробности в [web/img/LICENSE.txt](web/img/LICENSE.txt). У шрифта Golos Text
-лицензия [OFL](web/fonts/OFL-Golos.txt). Модели Whisper в запасной копии
-распространяются под MIT, как и на Hugging Face.
+The code and question sets use the [MIT license](LICENSE). The icon and illustrations in `web/img` were made with Qwen-Image-2.1 and have separate noncommercial terms in [web/img/LICENSE.txt](web/img/LICENSE.txt). Golos Text uses the [SIL Open Font License](web/fonts/OFL-Golos.txt). The mirrored Whisper models retain their MIT license.
